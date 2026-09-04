@@ -1,47 +1,43 @@
+'use client'
+
+import { useState } from 'react'
+
+type View = 'login' | 'register' | 'home' | 'cart' | 'payment' | 'success'
+type Product = { id: number; name: string; detail: string; price: number; tone: string; symbol: string }
+
+const products: Product[] = [
+  { id: 1, name: 'Recarga celular', detail: 'Todas las operadoras', price: 10, tone: 'bg-[#e9f0ff]', symbol: '◉' },
+  { id: 2, name: 'Paquete de internet', detail: '7 días de navegación', price: 25, tone: 'bg-[#fff2cb]', symbol: '⌁' },
+  { id: 3, name: 'Pago de servicios', detail: 'Luz, agua y gas', price: 50, tone: 'bg-[#e1f6e7]', symbol: '⌁' },
+  { id: 4, name: 'Tarjeta de regalo', detail: 'Entretenimiento digital', price: 20, tone: 'bg-[#ffe5e1]', symbol: '✦' },
+]
+
+function Icon({ name, size = 20 }: { name: string; size?: number }) {
+  const paths: Record<string, string> = {
+    arrow: 'M5 12h14M13 6l6 6-6 6', back: 'M19 12H5m7 7-7-7 7-7', home: 'M3 10.5 12 3l9 7.5v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', cart: 'M3 3h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 1.9-1.5L20 7H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z', user: 'M20 21a8 8 0 0 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', check: 'm5 12 4 4L19 6', plus: 'M12 5v14M5 12h14', upload: 'M12 16V4m0 0L8 8m4-4 4 4M5 20h14', lock: 'M7 10V7a5 5 0 0 1 10 0v3m-11 0h12v10H6V10Z', qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2z', clock: 'M12 7v5l3 2m7-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z', x: 'M6 6l12 12M18 6 6 18', menu: 'M4 6h16M4 12h16M4 18h16', plusCircle: 'M12 8v8m-4-4h8a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z', }
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>
+}
+
+function Logo() { return <div className="flex items-center gap-2"><div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground"><span className="text-xl font-black">U</span></div><span className="font-mono text-lg font-bold tracking-tight text-primary">UTILMAX</span></div> }
+function Header({ title, onBack, onCart, count = 0 }: { title?: string; onBack?: () => void; onCart?: () => void; count?: number }) { return <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background/95 px-5 py-4 backdrop-blur"><div className="flex items-center gap-3">{onBack ? <button className="rounded-full p-1 text-muted-foreground" onClick={onBack} aria-label="Volver"><Icon name="back" /></button> : <Logo />}{title && <h1 className="text-base font-bold text-primary">{title}</h1>}</div>{onCart && <button className="relative rounded-xl bg-secondary p-2.5 text-primary" onClick={onCart} aria-label="Carrito"><Icon name="cart" />{count > 0 && <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-[#e3524c] text-[10px] font-bold text-white">{count}</span>}</button>}</header> }
+function BottomNav({ view, setView }: { view: View; setView: (v: View) => void }) { return <nav className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-md -translate-x-1/2 justify-around border-t border-border bg-background px-4 py-3"><button className={`flex flex-col items-center gap-1 text-xs ${view === 'home' ? 'font-bold text-primary' : 'text-muted-foreground'}`} onClick={() => setView('home')}><Icon name="home" size={19} />Inicio</button><button className={`flex flex-col items-center gap-1 text-xs ${view === 'cart' ? 'font-bold text-primary' : 'text-muted-foreground'}`} onClick={() => setView('cart')}><Icon name="cart" size={19} />Carrito</button><button className="flex flex-col items-center gap-1 text-xs text-muted-foreground" onClick={() => setView('home')}><Icon name="clock" size={19} />Actividad</button><button className="flex flex-col items-center gap-1 text-xs text-muted-foreground" onClick={() => setView('home')}><Icon name="user" size={19} />Perfil</button></nav> }
+
 export default function Page() {
-  return (
-    <main
-      style={{
-        colorScheme: 'light dark',
-        position: 'relative',
-        display: 'flex',
-        minHeight: '100vh',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: 'light-dark(#fff, #000)',
-        color: 'light-dark(#000, #fff)',
-      }}
-    >
-      <svg
-        aria-hidden="true"
-        style={{ width: 80, height: 80 }}
-        width={80}
-        height={80}
-        fill="none"
-        viewBox="0 0 20 20"
-        xmlns="http://www.w3.org/2000/svg"
-        stroke="currentColor"
-        strokeWidth="0.5"
-      >
-        <path
-          d="M14.2 14.2H17V6.9375C17 4.76288 15.2371 3 13.0625 3H5.8V5.8M14.2 14.2V7.79063L7.79062 14.2H14.2ZM14.2 14.2V17H6.9375C4.76288 17 3 15.2371 3 13.0625V5.8H5.8M5.8 5.8V12.2313L12.2313 5.8H5.8Z"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <p
-        style={{
-          position: 'absolute',
-          left: '50%',
-          top: 'calc(50% + 56px)',
-          transform: 'translateX(-50%)',
-          whiteSpace: 'nowrap',
-          fontSize: '14px',
-          fontWeight: 500,
-          color: 'light-dark(#71717a, #a1a1aa)',
-        }}
-      >
-        Your v0 generation will show here.
-      </p>
-    </main>
-  )
+  const [view, setView] = useState<View>('login')
+  const [cart, setCart] = useState<Product[]>([])
+  const [uploaded, setUploaded] = useState(false)
+  const [selectedPayment, setSelectedPayment] = useState('qr')
+  const add = (p: Product) => setCart((c) => [...c, p])
+  const total = cart.reduce((sum, p) => sum + p.price, 0)
+  const back = () => setView(view === 'payment' ? 'cart' : view === 'cart' ? 'home' : 'login')
+
+  if (view === 'login' || view === 'register') return <main className="min-h-screen bg-primary px-5 py-8 text-primary-foreground"><div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-sm flex-col justify-between"><Logo /><div className="py-8"><div className="mb-8"><p className="mb-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#f5c84b]">Tu vida, más simple</p><h1 className="text-4xl font-black leading-[1.05] tracking-tight">Paga todo en<br />un solo lugar.</h1><p className="mt-4 max-w-xs text-sm leading-6 text-primary-foreground/70">Servicios, recargas y mucho más. Rápido, fácil y seguro.</p></div><form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setView('home') }}><label className="flex flex-col gap-2 text-xs font-semibold text-primary-foreground/70">Correo electrónico<input required type="email" placeholder="tu@correo.com" className="rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 px-4 py-3 text-sm text-primary-foreground outline-none placeholder:text-primary-foreground/35 focus:border-[#f5c84b]" /></label>{view === 'register' && <label className="flex flex-col gap-2 text-xs font-semibold text-primary-foreground/70">Nombre completo<input required placeholder="Tu nombre" className="rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 px-4 py-3 text-sm text-primary-foreground outline-none placeholder:text-primary-foreground/35 focus:border-[#f5c84b]" /></label>}<label className="flex flex-col gap-2 text-xs font-semibold text-primary-foreground/70">Contraseña<input required type="password" placeholder="••••••••" className="rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 px-4 py-3 text-sm text-primary-foreground outline-none placeholder:text-primary-foreground/35 focus:border-[#f5c84b]" /></label><button className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-[#f5c84b] px-4 py-3.5 text-sm font-bold text-[#182951]">{view === 'login' ? 'Iniciar sesión' : 'Crear mi cuenta'} <Icon name="arrow" size={17} /></button></form>{view === 'login' && <button className="mt-5 w-full text-center text-xs text-primary-foreground/60">¿Olvidaste tu contraseña?</button>}</div><p className="text-center text-sm text-primary-foreground/65">{view === 'login' ? '¿Aún no tienes cuenta?' : '¿Ya tienes una cuenta?'} <button className="font-bold text-[#f5c84b]" onClick={() => setView(view === 'login' ? 'register' : 'login')}>{view === 'login' ? 'Regístrate' : 'Inicia sesión'}</button></p></div></main>
+
+  if (view === 'home') return <main className="min-h-screen bg-background pb-20"><Header onCart={() => setView('cart')} count={cart.length} /><section className="px-5 pb-5 pt-6"><p className="text-sm text-muted-foreground">Buenos días,</p><h1 className="mt-1 text-2xl font-black tracking-tight text-primary">¿Qué necesitas hoy?</h1><div className="mt-6 flex items-center justify-between rounded-2xl bg-primary p-5 text-primary-foreground"><div><p className="text-xs text-primary-foreground/65">Saldo disponible</p><p className="mt-1 text-3xl font-black">$ 125.00</p><button className="mt-3 text-xs font-bold text-[#f5c84b]">Ver movimientos <span>→</span></button></div><div className="flex size-14 items-center justify-center rounded-full border border-primary-foreground/20 bg-primary-foreground/10"><span className="font-mono text-lg font-bold">$</span></div></div></section><section className="px-5"><div className="mb-4 flex items-center justify-between"><h2 className="font-bold text-primary">Servicios</h2><button className="text-xs font-bold text-[#d89016]">Ver todos</button></div><div className="grid grid-cols-2 gap-3">{products.map((p) => <article key={p.id} className="flex min-h-[180px] flex-col justify-between rounded-2xl border border-border bg-card p-4 shadow-sm"><div className={`flex size-11 items-center justify-center rounded-xl ${p.tone} text-xl font-black text-primary`}>{p.symbol}</div><div><h3 className="mt-4 text-sm font-bold text-primary">{p.name}</h3><p className="mt-1 text-[11px] leading-4 text-muted-foreground">{p.detail}</p><button onClick={() => add(p)} className="mt-3 flex items-center gap-1 text-xs font-bold text-primary">Agregar <Icon name="plus" size={14} /></button></div></article>)}</div></section><BottomNav view={view} setView={setView} /></main>
+
+  if (view === 'cart') return <main className="min-h-screen bg-background pb-28"><Header title="Mi carrito" onBack={back} /><section className="px-5 py-6">{cart.length === 0 ? <div className="flex flex-col items-center py-20 text-center"><div className="flex size-16 items-center justify-center rounded-full bg-secondary text-primary"><Icon name="cart" size={28} /></div><h2 className="mt-5 text-lg font-bold text-primary">Tu carrito está vacío</h2><p className="mt-2 text-sm text-muted-foreground">Agrega un servicio para comenzar.</p><button onClick={() => setView('home')} className="mt-6 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">Explorar servicios</button></div> : <><div className="flex flex-col gap-3">{cart.map((p, i) => <div key={`${p.id}-${i}`} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3"><div className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${p.tone} text-lg font-black text-primary`}>{p.symbol}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-primary">{p.name}</p><p className="text-xs text-muted-foreground">{p.detail}</p></div><p className="font-mono text-sm font-bold text-primary">$ {p.price}.00</p><button onClick={() => setCart(cart.filter((_, j) => j !== i))} aria-label="Eliminar" className="text-muted-foreground"><Icon name="x" size={16} /></button></div>)}</div><div className="mt-8 rounded-2xl bg-secondary p-5"><div className="flex justify-between text-sm text-muted-foreground"><span>Subtotal</span><span>$ {total}.00</span></div><div className="my-4 h-px bg-border" /><div className="flex justify-between text-lg font-black text-primary"><span>Total</span><span>$ {total}.00</span></div><button onClick={() => setView('payment')} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#f5c84b] px-4 py-3.5 text-sm font-bold text-[#182951]">Continuar al pago <Icon name="arrow" size={17} /></button></div></>}</section><BottomNav view={view} setView={setView} /></main>
+
+  if (view === 'payment') return <main className="min-h-screen bg-background pb-8"><Header title="Método de pago" onBack={back} /><section className="px-5 py-6"><p className="text-sm text-muted-foreground">Elige cómo quieres pagar tu compra.</p><div className="mt-6 flex flex-col gap-3"><button onClick={() => setSelectedPayment('qr')} className={`flex items-center gap-4 rounded-2xl border p-4 text-left ${selectedPayment === 'qr' ? 'border-primary bg-secondary' : 'border-border bg-card'}`}><div className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Icon name="qr" size={21} /></div><div className="flex-1"><p className="text-sm font-bold text-primary">Código QR</p><p className="mt-1 text-xs text-muted-foreground">Paga desde tu app bancaria</p></div><div className={`size-5 rounded-full border-2 ${selectedPayment === 'qr' ? 'border-primary bg-primary shadow-[inset_0_0_0_3px_var(--background)]' : 'border-border'}`} /></button><button onClick={() => setSelectedPayment('balance')} className={`flex items-center gap-4 rounded-2xl border p-4 text-left ${selectedPayment === 'balance' ? 'border-primary bg-secondary' : 'border-border bg-card'}`}><div className="flex size-11 items-center justify-center rounded-xl bg-[#e1f6e7] font-mono text-lg font-bold text-primary">$</div><div className="flex-1"><p className="text-sm font-bold text-primary">Saldo UTILMAX</p><p className="mt-1 text-xs text-muted-foreground">Disponible: $ 125.00</p></div><div className={`size-5 rounded-full border-2 ${selectedPayment === 'balance' ? 'border-primary bg-primary shadow-[inset_0_0_0_3px_var(--background)]' : 'border-border'}`} /></button></div><div className="mt-7 flex items-center justify-between rounded-2xl bg-primary p-5 text-primary-foreground"><span className="text-sm text-primary-foreground/70">Total a pagar</span><span className="font-mono text-2xl font-black">$ {total}.00</span></div>{selectedPayment === 'qr' && <div className="mt-6 rounded-2xl border border-border bg-card p-5 text-center"><div className="mx-auto flex size-44 items-center justify-center border-8 border-primary bg-background"><Icon name="qr" size={128} /></div><p className="mt-4 text-xs text-muted-foreground">Escanea el código QR para completar tu pago.</p></div>}<button onClick={() => setView('success')} className="mt-6 w-full rounded-xl bg-[#f5c84b] px-4 py-3.5 text-sm font-bold text-[#182951]">Confirmar pago</button></section></main>
+
+  return <main className="min-h-screen bg-background px-5 py-8"><div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-sm flex-col"><div className="flex items-center justify-between"><Logo /><Icon name="x" /></div><div className="flex flex-1 flex-col items-center justify-center text-center"><div className="flex size-20 items-center justify-center rounded-full bg-[#e1f6e7] text-primary"><Icon name="check" size={38} /></div><p className="mt-6 font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#3f9b62]">Pago realizado</p><h1 className="mt-3 text-3xl font-black tracking-tight text-primary">¡Todo listo!</h1><p className="mt-3 max-w-xs text-sm leading-6 text-muted-foreground">Tu pago fue procesado correctamente. Recibirás la confirmación en tu correo.</p><div className="mt-8 w-full rounded-2xl bg-secondary p-5 text-left"><div className="flex justify-between text-xs text-muted-foreground"><span>Operación</span><span className="font-mono text-primary">#UM-28491</span></div><div className="mt-4 flex justify-between text-xs text-muted-foreground"><span>Total pagado</span><span className="font-mono font-bold text-primary">$ {total || 50}.00</span></div></div></div><button onClick={() => { setCart([]); setView('home') }} className="w-full rounded-xl bg-primary px-4 py-3.5 text-sm font-bold text-primary-foreground">Volver al inicio</button></div></main>
 }
