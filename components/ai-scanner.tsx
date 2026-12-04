@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import Fuse from 'fuse.js'
+import { createWorker } from 'tesseract.js'
 import { Camera, CameraOff, ImagePlus, ScanLine } from 'lucide-react'
 
 export type CatalogItem = { id: number; name: string; price: number }
@@ -57,6 +58,8 @@ export default function AiScanner({
   const [analyzed, setAnalyzed] = useState(false)
   const [added, setAdded] = useState(false)
   const [scanError, setScanError] = useState('')
+  const [manualMode, setManualMode] = useState(false)
+  const [manualText, setManualText] = useState('')
 
   const catalogSearch = useMemo(
     () => new Fuse(catalog, { keys: ['name'], threshold: CATALOG_MATCH_THRESHOLD }),
@@ -99,6 +102,45 @@ export default function AiScanner({
     if (analyzed) resultsTitleRef.current?.focus()
   }, [analyzed])
 
+  const createLocalSuggestions = (text: string): Suggestion[] => {
+    const lines = text.split(/[\n,;]+/).map((line) => line.trim()).filter(Boolean)
+    const matches = lines.flatMap((line) => {
+      const quantity = Number(line.match(/(?:^|\s|x)(\d+)(?=\s|$)/i)?.[1] ?? 1)
+      const name = line.replace(/(?:^|\s|x)\d+(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim()
+      const product = catalogSearch.search(name)[0]?.item
+      return product ? [{ name: product.name, quantity: Math.max(1, quantity), brand: null, description: 'Coincidencia encontrada en el catálogo.', useCase: '', catalogId: product.id, confidence: 0.8, productId: product.id }] : []
+    })
+    return matches.length ? matches : catalog.filter((product) => text.toLowerCase().includes(product.name.toLowerCase())).map((product) => ({ name: product.name, quantity: 1, brand: null, description: 'Coincidencia encontrada en el catálogo.', useCase: '', catalogId: product.id, confidence: 0.8, productId: product.id }))
+  }
+
+  const showSuggestions = (text: string, message = '') => {
+    const nextSuggestions = createLocalSuggestions(text)
+    setTranscript(text)
+    setSuggestions(nextSuggestions)
+    setSelected(new Set(nextSuggestions.map((_, index) => index)))
+    setAnalyzed(true)
+    setScanError(nextSuggestions.length ? message : 'No encontramos coincidencias. Revisa el texto y prueba otra imagen.')
+  }
+
+  const analyzeWithOcr = async (imageDataUrl: string) => {
+    setAnalyzing(true)
+    setScanError('')
+    setPhoto(imageDataUrl)
+    try {
+      const worker = await createWorker('spa', 1, { logger: (message) => setScanError(message.status === 'recognizing text' ? `Leyendo imagen sin IA... ${Math.round(message.progress * 100)}%` : '') })
+      const { data } = await worker.recognize(imageDataUrl)
+      await worker.terminate()
+      showSuggestions(data.text, 'La imagen fue leída localmente. Confirma las coincidencias antes de agregarlas.')
+    } catch {
+      setManualMode(true)
+      setScanError('No se pudo leer la imagen localmente. Puedes escribir la lista para buscarla en el catálogo.')
+    } finally {
+      setAnalyzing(false)
+    }
+  }
+
+  const analyzeManually = () => showSuggestions(manualText)
+
   const analyze = async (imageDataUrl: string) => {
     setAnalyzing(true)
     setScanError('')
@@ -124,9 +166,7 @@ export default function AiScanner({
       setSelected(new Set(nextSuggestions.flatMap((item, index) => (item.productId !== null ? [index] : []))))
       setAnalyzed(true)
     } catch {
-      setTranscript('')
-      setSuggestions([])
-      setScanError('No pudimos reconocer los productos. Intenta con otra foto.')
+      await analyzeWithOcr(imageDataUrl)
     } finally {
       setAnalyzing(false)
     }
@@ -250,8 +290,23 @@ export default function AiScanner({
       {cameraError && <p className="auth-error" role="alert">{cameraError}</p>}
       {scanError && <p className="auth-error" role="alert">{scanError}</p>}
       <p className="scanner-status" role="status" aria-live="polite">
-        {analyzing ? 'Analizando la imagen con IA...' : ''}
+        {analyzing ? 'Analizando la imagen...' : ''}
       </p>
+
+      <div className="manual-scanner">
+        <button type="button" className="secondary-button" onClick={() => setManualMode((mode) => !mode)}>
+          {manualMode ? 'Ocultar búsqueda manual' : 'Escribir lista manualmente'}
+        </button>
+        {manualMode && (
+          <div className="manual-scanner-form">
+            <label htmlFor="manual-scan-text">Escribe tu lista o los productos</label>
+            <textarea id="manual-scan-text" value={manualText} onChange={(event) => setManualText(event.target.value)} placeholder="Ej.: 2 cuadernos espiral A4\ncolores largos x12" rows={4} />
+            <button type="button" className="primary-button" onClick={analyzeManually} disabled={!manualText.trim()}>
+              Buscar en el catálogo
+            </button>
+          </div>
+        )}
+      </div>
 
       {photo && <img className="scanner-photo" src={photo} alt="Última foto analizada" />}
 

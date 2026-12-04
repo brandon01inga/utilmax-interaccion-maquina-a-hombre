@@ -91,16 +91,18 @@ body {
   font-family: Arial, sans-serif;
   font-size: 16px;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 button, input { font: inherit; }
 button { cursor: pointer; }
 
 .app-shell {
-  min-height: 100vh;
+  min-height: 100svh;
   max-width: var(--shell-w);
   margin: auto;
   background: var(--background);
-  padding-bottom: 5.5rem;
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
   overflow: hidden;
 }
 
@@ -110,11 +112,15 @@ button { cursor: pointer; }
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 72px;
-  padding: 0 20px;
+  min-height: 64px;
+  height: auto;
+  padding: max(8px, env(safe-area-inset-top)) 16px 8px;
   background: #fff;
   border-bottom: 1px solid var(--border);
 }
@@ -204,7 +210,7 @@ button { cursor: pointer; }
 .primary-button:disabled { border: 1px solid #9a7e2d; background: #f5cb4c; color: #172b62; opacity: 0.6; }
 .yellow-button svg, .primary-button svg, .secondary-button svg { width: 18px; height: 18px; flex: none; }
 
-.page-content { padding: 24px 20px; }
+.page-content { padding: 20px 16px; }
 .home-content { padding-top: 24px; }
 .section-heading,
 .catalog-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
@@ -220,10 +226,10 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
   font-weight: 800;
 }
 
-.category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 18px 0 24px; }
+.category-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0 22px; }
 .category-grid button {
   display: flex;
-  min-height: 86px;
+  min-height: 76px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -299,7 +305,7 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
 .category-scroll .selected { border-color: var(--primary); background: var(--primary); color: #fff; }
 .catalog-count { margin: 0 0 14px; color: var(--muted-foreground); font-size: 14px; font-weight: 700; }
 
-.product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .product-card {
   position: relative;
   padding: 10px;
@@ -547,7 +553,7 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
   width: 100%;
   max-width: var(--shell-w);
   transform: translateX(-50%);
-  padding: 8px 14px 10px;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
   background: #fff;
 }
@@ -649,15 +655,15 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
 }
 .scanner-entry-icon svg { width: 24px; height: 24px; }
 
-.scanner { padding-top: 20px; }
-.scanner-intro h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.03em; }
-.scanner-intro .muted { font-size: 15px; }
+.scanner { padding-top: 16px; }
+.scanner-intro h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.03em; }
+.scanner-intro .muted { margin-bottom: 16px; font-size: 15px; }
 .scanner-view {
   position: relative;
   overflow: hidden;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  max-height: min(72vh, 560px);
+  aspect-ratio: 4 / 3;
+  max-height: min(52svh, 420px);
   border-radius: 16px;
   background: var(--primary);
 }
@@ -681,8 +687,11 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
   box-shadow: 0 0 0 999px #17254b66;
   pointer-events: none;
 }
-.scanner-actions { display: grid; gap: 10px; margin-top: 14px; }
-.scanner-status { min-height: 22px; margin: 10px 0 0; color: var(--foreground); font-size: 15px; font-weight: 700; }
+.scanner-actions { display: grid; gap: 8px; margin-top: 12px; }
+.manual-scanner { display: grid; gap: 8px; margin-top: 8px; }
+.manual-scanner-form { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.manual-scanner-form textarea { width: 100%; min-height: 88px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); color: var(--foreground); font: inherit; resize: vertical; }
+.scanner-status { min-height: 22px; margin: 8px 0 0; color: var(--foreground); font-size: 14px; font-weight: 700; }
 .scanner-photo { display: block; width: 100%; max-height: 220px; margin-top: 10px; object-fit: cover; border-radius: 12px; }
 
 .scan-results { margin-top: 18px; }
@@ -691,8 +700,8 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
 .scan-result {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
+  gap: 8px;
+  padding: 12px;
   border: 1px solid var(--border);
   border-radius: 13px;
   background: var(--card);
@@ -765,7 +774,10 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
 
 /* Responsive layout: wider containers and grids on larger screens */
 @media (min-width: 640px) {
+  .page-content { padding: 24px 20px; }
+  .category-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scanner-view { aspect-ratio: 3 / 4; max-height: min(72vh, 560px); }
   .hero { padding: 36px 36px 32px; }
   .hero p:not(.eyebrow) { max-width: 460px; }
 }
@@ -867,7 +879,7 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
 }
 
 .scan-suggestions { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
-.scan-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 13px; font-weight: 800; color: var(--foreground); cursor: pointer; }
+.scan-toggle { display: flex; align-items: center; gap: 10px; min-height: 48px; padding-top: 4px; border-top: 1px solid var(--border); font-size: 13px; font-weight: 800; color: var(--foreground); cursor: pointer; }
 .scan-toggle input { width: 22px; height: 22px; flex: none; accent-color: var(--primary); cursor: pointer; }
 .scan-toggle input:disabled { cursor: not-allowed; }
 .scan-toggle input:disabled + span { opacity: 0.55; }
