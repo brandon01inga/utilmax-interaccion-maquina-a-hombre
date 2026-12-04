@@ -207,7 +207,7 @@ button { cursor: pointer; }
 .yellow-button { width: max-content; }
 .primary-button:disabled,
 .secondary-button:disabled { cursor: not-allowed; opacity: 0.5; }
-.primary-button:disabled { border: 1px solid #9a7e2d; background: #f5cb4c; color: #172b62; opacity: 0.6; }
+.primary-button:disabled { border: 2px solid #59657d; background: #e1e5ec; color: #34405a; opacity: 1; }
 .yellow-button svg, .primary-button svg, .secondary-button svg { width: 18px; height: 18px; flex: none; }
 
 .page-content { padding: 20px 16px; }
@@ -291,7 +291,8 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
   color: var(--primary);
   font-size: 15px;
 }
-.category-scroll { display: flex; gap: 8px; margin: 18px 0; overflow: auto; scrollbar-width: none; }
+.category-scroll { display: flex; gap: 8px; margin: 18px 0; overflow: auto; scrollbar-width: none; position: relative; padding-bottom: 4px; }
+.category-scroll::after { content: 'Desliza para ver más'; position: sticky; right: 0; flex: none; align-self: center; padding: 4px 0 4px 8px; background: linear-gradient(90deg, transparent, var(--background) 35%); color: var(--muted-foreground); font-size: 11px; font-weight: 700; }
 .category-scroll button {
   flex: none;
   min-height: 44px;
@@ -603,6 +604,15 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
 .auth-input:focus { border: 2.5px solid var(--primary); outline: 2.5px solid #f5c842; outline-offset: 1px; }
 .auth-link { min-height: 44px; border: 0; background: transparent; color: #7a4e00; font-size: 14px; font-weight: 800; }
 .auth-error { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fde8e7; color: #8f3430; font-size: 14px; font-weight: 700; }
+.demo-credentials { display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: #edf3fb; color: var(--primary); font-size: 13px; }
+.demo-credentials span { font-family: monospace; }
+.profile-page { display: grid; justify-items: center; text-align: center; }
+.profile-avatar { display: grid; place-items: center; width: 84px; height: 84px; margin: 12px auto 14px; border-radius: 50%; background: var(--primary); color: #f5cb4c; font-size: 38px; font-weight: 900; }
+.profile-page h2 { margin: 0; font-size: 24px; }
+.profile-page .muted { margin: 4px 0 18px; }
+.profile-card { display: grid; gap: 6px; width: 100%; margin-bottom: 18px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--foreground); text-align: left; }
+.profile-card p { margin: 0 0 4px; color: var(--muted-foreground); font-size: 14px; }
+.profile-card code { padding: 7px 9px; border-radius: 7px; background: var(--secondary); color: var(--foreground); font-size: 13px; }
 
 .detail-page > .product-art { height: clamp(220px, 40vw, 360px); margin-bottom: 22px; }
 .detail-page > .product-art span { font-size: 96px; }

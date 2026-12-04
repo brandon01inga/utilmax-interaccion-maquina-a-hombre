@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'UTILMAX — Tu vida, más simple',
-  description: 'Paga servicios, recarga tu celular y compra productos digitales en un solo lugar.',
+  description: 'Compra útiles escolares, escanea tu lista y arma tu pedido desde el celular.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light',
   themeColor: '#182951',
-  userScalable: false,
+  userScalable: true,
 }
 
 export default function RootLayout({

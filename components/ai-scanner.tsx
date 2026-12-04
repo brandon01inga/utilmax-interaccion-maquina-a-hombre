@@ -154,7 +154,11 @@ export default function AiScanner({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: imageDataUrl, catalog: catalog.map(({ id, name }) => ({ id, name })) }),
       })
-      if (!response.ok) throw new Error(`Recognition failed with status ${response.status}`)
+      if (!response.ok) {
+        if (response.status === 413) throw new Error('La imagen pesa demasiado. Prueba con una foto más cercana o con menos resolución.')
+        if (response.status === 400) throw new Error('La imagen no tiene un formato compatible. Usa JPG, PNG o WebP.')
+        throw new Error('El servicio de IA no está disponible en este momento.')
+      }
 
       const data = (await response.json()) as RecognitionResponse
       const nextSuggestions: Suggestion[] = data.items.map((item) => ({
@@ -165,7 +169,8 @@ export default function AiScanner({
       setSuggestions(nextSuggestions)
       setSelected(new Set(nextSuggestions.flatMap((item, index) => (item.productId !== null ? [index] : []))))
       setAnalyzed(true)
-    } catch {
+    } catch (error) {
+      setScanError(error instanceof Error ? `${error.message} Intentaremos leerla localmente.` : 'La IA no está disponible. Intentaremos leer la imagen localmente.')
       await analyzeWithOcr(imageDataUrl)
     } finally {
       setAnalyzing(false)
