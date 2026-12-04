@@ -613,6 +613,14 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
 .profile-card { display: grid; gap: 6px; width: 100%; margin-bottom: 18px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--foreground); text-align: left; }
 .profile-card p { margin: 0 0 4px; color: var(--muted-foreground); font-size: 14px; }
 .profile-card code { padding: 7px 9px; border-radius: 7px; background: var(--secondary); color: var(--foreground); font-size: 13px; }
+.orders-list { display: grid; gap: 10px; margin-top: 16px; }
+.order-row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 76px; text-align: left; color: var(--foreground); }
+.order-row span, .order-row strong { display: grid; gap: 4px; }
+.order-row small { color: var(--muted-foreground); font-size: 12px; font-weight: 400; }
+.order-detail-card { display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: var(--secondary); color: var(--foreground); }
+.order-detail-card strong { color: #2f7d4a; }
+.order-items { display: grid; gap: 8px; }
+.order-item { display: flex; justify-content: space-between; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border); color: var(--foreground); font-size: 14px; }
 
 .detail-page > .product-art { height: clamp(220px, 40vw, 360px); margin-bottom: 22px; }
 .detail-page > .product-art span { font-size: 96px; }
