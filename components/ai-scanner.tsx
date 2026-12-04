@@ -195,14 +195,14 @@ export default function AiScanner({
           disabled={analyzing}
         >
           <ImagePlus aria-hidden="true" />
-          Subir foto del producto
+          Subir foto desde galería
         </button>
         <input
           ref={fileInputRef}
           type="file"
           accept="image/*"
-          capture="environment"
-          hidden
+          className="sr-only"
+          aria-label="Seleccionar una foto guardada en tu galería"
           onChange={handleFileChange}
         />
       </div>

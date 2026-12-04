@@ -709,12 +709,12 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
 
 .a11y-dock {
   position: fixed;
-  right: max(14px, calc(50% - var(--shell-w) / 2 + 14px));
+  left: max(14px, calc(50% - var(--shell-w) / 2 + 14px));
   bottom: 92px;
   z-index: 20;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 10px;
 }
 .a11y-toggle {
@@ -831,9 +831,6 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
   .icon-button:hover,
   .cart-button:hover,
   .a11y-toggle:hover { transform: scale(1.08); }
-  .category-scroll button:hover,
-  .quantity button:hover,
-  .a11y-option:hover { background: #eef3fb; }
 }
 
 .primary-button:active,
@@ -849,6 +846,25 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
 .scanner-entry:active,
 .a11y-toggle:active,
 .a11y-option:active { transform: scale(0.96); }
+
+:is(.primary-button, .yellow-button, .secondary-button, .icon-button, .cart-button, .category-grid button, .category-scroll button, .quantity button, .delete, .payment, .scanner-entry, .promo button, .product-card, .a11y-option, .bottom-nav button):is(:hover, :active):not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+:is(.primary-button, .yellow-button, .secondary-button, .icon-button, .cart-button, .category-grid button, .category-scroll button, .quantity button, .delete, .payment, .scanner-entry, .promo button, .product-card, .a11y-option, .bottom-nav button):is(:hover, :active) :is(svg, h3, b, p, small, strong, span):not(.payment-logo) {
+  color: #fff;
+}
+
+.product-card:is(:hover, :active) .add-button {
+  background: #f5cb4c;
+  color: #172b62;
+}
+
+.product-card:is(:hover, :active) .add-button svg {
+  color: #172b62;
+}
 
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(10px); }
