@@ -1,12 +1,15 @@
 'use client'
 
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import Fuse from 'fuse.js'
 import { Camera, CameraOff, ImagePlus, ScanLine } from 'lucide-react'
 
 export type CatalogItem = { id: number; name: string; price: number }
+export type CartAddition = { productId: number; quantity: number }
 
 type Recognition = {
   name: string
+  quantity: number
   brand: string | null
   description: string
   useCase: string
@@ -14,10 +17,14 @@ type Recognition = {
   confidence: number
 }
 
-type CatalogMatch = Recognition & { catalogId: number }
+type Suggestion = Recognition & { productId: number | null }
 
-const MAX_IMAGE_SIDE = 1024
-const MIN_CONFIDENCE_TO_ADD = 0.6
+type RecognitionResponse = { transcript: string; items: Recognition[] }
+
+const MAX_IMAGE_SIDE = 1600
+const JPEG_QUALITY = 0.85
+const MIN_CONFIDENCE_TO_SUGGEST = 0.5
+const CATALOG_MATCH_THRESHOLD = 0.3
 
 function imageToJpegDataUrl(source: CanvasImageSource, width: number, height: number) {
   const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(width, height))
@@ -25,16 +32,16 @@ function imageToJpegDataUrl(source: CanvasImageSource, width: number, height: nu
   canvas.width = Math.round(width * scale)
   canvas.height = Math.round(height * scale)
   canvas.getContext('2d')?.drawImage(source, 0, 0, canvas.width, canvas.height)
-  return canvas.toDataURL('image/jpeg', 0.85)
+  return canvas.toDataURL('image/jpeg', JPEG_QUALITY)
 }
 
 export default function AiScanner({
   catalog,
-  onAddToCart,
+  onAddItems,
   onViewCart,
 }: {
   catalog: CatalogItem[]
-  onAddToCart: (productId: number) => void
+  onAddItems: (additions: CartAddition[]) => void
   onViewCart: () => void
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -44,14 +51,22 @@ export default function AiScanner({
   const [cameraError, setCameraError] = useState('')
   const [analyzing, setAnalyzing] = useState(false)
   const [photo, setPhoto] = useState('')
-  const [results, setResults] = useState<Recognition[]>([])
+  const [transcript, setTranscript] = useState('')
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([])
+  const [selected, setSelected] = useState<Set<number>>(new Set())
   const [analyzed, setAnalyzed] = useState(false)
+  const [added, setAdded] = useState(false)
   const [scanError, setScanError] = useState('')
 
-  const isCatalogMatch = (product: Recognition): product is CatalogMatch =>
-    product.catalogId !== null &&
-    product.confidence >= MIN_CONFIDENCE_TO_ADD &&
-    catalog.some((item) => item.id === product.catalogId)
+  const catalogSearch = useMemo(
+    () => new Fuse(catalog, { keys: ['name'], threshold: CATALOG_MATCH_THRESHOLD }),
+    [catalog],
+  )
+
+  const resolveProductId = (item: Recognition): number | null => {
+    if (item.catalogId !== null && catalog.some((product) => product.id === item.catalogId)) return item.catalogId
+    return catalogSearch.search(item.name)[0]?.item.id ?? null
+  }
 
   useEffect(() => {
     if (!cameraOn) return
@@ -88,6 +103,7 @@ export default function AiScanner({
     setAnalyzing(true)
     setScanError('')
     setAnalyzed(false)
+    setAdded(false)
     setPhoto(imageDataUrl)
 
     try {
@@ -98,12 +114,18 @@ export default function AiScanner({
       })
       if (!response.ok) throw new Error(`Recognition failed with status ${response.status}`)
 
-      const data = (await response.json()) as { products: Recognition[] }
-      setResults(data.products)
+      const data = (await response.json()) as RecognitionResponse
+      const nextSuggestions: Suggestion[] = data.items.map((item) => ({
+        ...item,
+        productId: item.confidence >= MIN_CONFIDENCE_TO_SUGGEST ? resolveProductId(item) : null,
+      }))
+      setTranscript(data.transcript)
+      setSuggestions(nextSuggestions)
+      setSelected(new Set(nextSuggestions.flatMap((item, index) => (item.productId !== null ? [index] : []))))
       setAnalyzed(true)
-      data.products.filter(isCatalogMatch).forEach((product) => onAddToCart(product.catalogId))
     } catch {
-      setResults([])
+      setTranscript('')
+      setSuggestions([])
       setScanError('No pudimos reconocer los productos. Intenta con otra foto.')
     } finally {
       setAnalyzing(false)
@@ -138,13 +160,31 @@ export default function AiScanner({
     }
   }
 
-  const matchedCount = results.filter(isCatalogMatch).length
+  const toggleSuggestion = (index: number) =>
+    setSelected((current) => {
+      const next = new Set(current)
+      if (next.has(index)) next.delete(index)
+      else next.add(index)
+      return next
+    })
+
+  const addSelectedToCart = () => {
+    const additions = suggestions.flatMap((item, index) =>
+      item.productId !== null && selected.has(index) ? [{ productId: item.productId, quantity: item.quantity }] : [],
+    )
+    if (!additions.length) return
+    onAddItems(additions)
+    setAdded(true)
+  }
+
+  const selectableCount = suggestions.filter((item) => item.productId !== null).length
+  const selectedCount = suggestions.filter((item, index) => item.productId !== null && selected.has(index)).length
   const resultsTitle =
-    results.length === 0
-      ? 'No detectamos útiles en la imagen'
-      : results.length === 1
+    suggestions.length === 0
+      ? 'No detectamos productos en la imagen'
+      : suggestions.length === 1
         ? 'Detectamos 1 producto'
-        : `Detectamos ${results.length} productos`
+        : `Detectamos ${suggestions.length} productos`
 
   return (
     <section className="page-content scanner">
@@ -152,7 +192,7 @@ export default function AiScanner({
         <p className="eyebrow">Reconocimiento con IA</p>
         <h2>Apunta a tus útiles</h2>
         <p className="muted">
-          Detectamos los productos de la foto, los agregamos a tu carrito y te explicamos para qué sirve cada uno.
+          Toma una foto de tu lista o de tus productos. Transcribimos el texto, te sugerimos qué agregar y tú decides.
         </p>
       </div>
 
@@ -202,7 +242,7 @@ export default function AiScanner({
           type="file"
           accept="image/*"
           className="sr-only"
-          aria-label="Seleccionar una foto guardada en tu galería"
+          aria-label="Seleccionar una foto de tu lista o de tus productos"
           onChange={handleFileChange}
         />
       </div>
@@ -220,31 +260,76 @@ export default function AiScanner({
           <h2 id="scan-results-title" ref={resultsTitleRef} tabIndex={-1}>
             {resultsTitle}
           </h2>
-          <ul>
-            {results.map((product, index) => {
-              const added = isCatalogMatch(product)
-              return (
-                <li key={`${product.name}-${index}`} className="scan-result">
-                  <div>
-                    <b>{product.name}</b>
-                    {product.brand && <span className="scan-brand">Marca: {product.brand}</span>}
-                    <p>{product.description}</p>
-                    <p>
-                      <strong>Para qué sirve:</strong> {product.useCase}
-                    </p>
-                    <small>Confianza: {Math.round(product.confidence * 100)}%</small>
-                  </div>
-                  <span className={`scan-status-label ${added ? '' : 'unmatched'}`}>
-                    {added ? '✓ Agregado al carrito' : 'No está en el catálogo'}
-                  </span>
-                </li>
-              )
-            })}
-          </ul>
-          {matchedCount > 0 && (
-            <button type="button" className="primary-button" onClick={onViewCart}>
-              Ver mi carrito
-            </button>
+
+          {transcript && (
+            <details className="scan-transcript">
+              <summary>Ver texto transcrito</summary>
+              <pre>{transcript}</pre>
+            </details>
+          )}
+
+          {suggestions.length > 0 && (
+            <>
+              <p className="muted">Marca los productos que quieres agregar a tu carrito.</p>
+              <ul className="scan-suggestions">
+                {suggestions.map((item, index) => {
+                  const product = catalog.find((candidate) => candidate.id === item.productId)
+                  const isChecked = selected.has(index)
+                  const inputId = `scan-item-${index}`
+                  return (
+                    <li key={`${item.name}-${index}`} className="scan-result">
+                      <div>
+                        <b>
+                          {item.quantity} × {item.name}
+                        </b>
+                        {item.brand && <span className="scan-brand">Marca: {item.brand}</span>}
+                        {product ? (
+                          <p>
+                            Catálogo: {product.name} · S/ {product.price.toFixed(2)}
+                          </p>
+                        ) : (
+                          <p>No está en el catálogo</p>
+                        )}
+                        <p>{item.description}</p>
+                        <small>Confianza: {Math.round(item.confidence * 100)}%</small>
+                      </div>
+                      <label className="scan-toggle" htmlFor={inputId}>
+                        <input
+                          id={inputId}
+                          type="checkbox"
+                          checked={isChecked}
+                          disabled={!product || added}
+                          onChange={() => toggleSuggestion(index)}
+                        />
+                        <span>{product ? (isChecked ? 'Agregar al carrito' : 'No agregar') : 'No disponible'}</span>
+                      </label>
+                    </li>
+                  )
+                })}
+              </ul>
+
+              {added ? (
+                <>
+                  <p className="scan-added" role="status">
+                    Productos agregados a tu carrito.
+                  </p>
+                  <button type="button" className="primary-button" onClick={onViewCart}>
+                    Ver mi carrito
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={addSelectedToCart}
+                  disabled={selectedCount === 0}
+                >
+                  {selectedCount === 0
+                    ? `Selecciona productos (${selectableCount} disponibles)`
+                    : `Agregar ${selectedCount} ${selectedCount === 1 ? 'producto' : 'productos'} al carrito`}
+                </button>
+              )}
+            </>
           )}
         </section>
       )}

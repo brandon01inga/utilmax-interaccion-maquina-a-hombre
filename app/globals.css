@@ -866,6 +866,16 @@ h2 { margin-bottom: 0; font-size: 20px; letter-spacing: -0.02em; }
   color: #172b62;
 }
 
+.scan-suggestions { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.scan-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 13px; font-weight: 800; color: var(--foreground); cursor: pointer; }
+.scan-toggle input { width: 22px; height: 22px; flex: none; accent-color: var(--primary); cursor: pointer; }
+.scan-toggle input:disabled { cursor: not-allowed; }
+.scan-toggle input:disabled + span { opacity: 0.55; }
+.scan-transcript { margin-top: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--foreground); }
+.scan-transcript summary { font-size: 13px; font-weight: 800; cursor: pointer; }
+.scan-transcript pre { margin: 10px 0 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.6; }
+.scan-added { margin: 14px 0 10px; color: var(--foreground); font-size: 13px; font-weight: 800; }
+
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
